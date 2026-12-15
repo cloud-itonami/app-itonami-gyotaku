@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-gyotaku
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gyotakuwebarchive.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-gyotaku")
+  (:iri-base "https://itonami.cloud/ns/gyotaku-web-archive#")
+
+  (class :gyotaku-web-archive/CrawledUrl
+    (:extends [:kotoba/Resource])
+    (:implements [:gyotaku-web-archive/DomainGovernedArtifact])
+    (:primary-key :gyotaku-web-archive/entityId)
+    (:required [:gyotaku-web-archive/entityId :gyotaku-web-archive/urlString :gyotaku-web-archive/normalizedUrl :gyotaku-web-archive/firstSeenTimestamp :gyotaku-web-archive/lastCrawlTimestamp :gyotaku-web-archive/crawlCount :gyotaku-web-archive/isActive])
+    (:invariant "A GyotakuCapture must have a non-null captureTimestamp and must be linked to exactly one CrawledUrl via the hasGyotakuCapture link.")
+    (:meaning "Ensures that every gyotaku capture is uniquely associated with exactly one crawled URL and carries a valid capture timestamp."))
+
+  (class :gyotaku-web-archive/GyotakuCapture
+    (:extends [:kotoba/Resource])
+    (:implements [:gyotaku-web-archive/DomainGovernedArtifact])
+    (:primary-key :gyotaku-web-archive/entityId)
+    (:required [:gyotaku-web-archive/entityId :gyotaku-web-archive/captureTimestamp :gyotaku-web-archive/httpStatusCode :gyotaku-web-archive/contentLengthBytes :gyotaku-web-archive/responseTimeMs :gyotaku-web-archive/contentHash :gyotaku-web-archive/isSuccessful])
+    (:invariant "If a FleetNode's isOnline is false, no new GyotakuCapture may be created with executedByFleetNode pointing to that node.")
+    (:meaning "Guarantees that a fleet node cannot be assigned new captures while it is offline."))
+
+  (class :gyotaku-web-archive/ArchiveSession
+    (:extends [:kotoba/Resource])
+    (:implements [:gyotaku-web-archive/DomainGovernedArtifact])
+    (:primary-key :gyotaku-web-archive/entityId)
+    (:required [:gyotaku-web-archive/entityId :gyotaku-web-archive/sessionLabel :gyotaku-web-archive/startedTimestamp :gyotaku-web-archive/endedTimestamp :gyotaku-web-archive/totalCaptures :gyotaku-web-archive/isComplete])
+    (:invariant "If an ArchiveSession's isComplete is true, no further GyotakuCapture may be linked to it via belongsToArchiveSession.")
+    (:meaning "Enforces that a closed archive session cannot receive additional captures."))
+
+  (class :gyotaku-web-archive/FleetNode
+    (:extends [:kotoba/Resource])
+    (:implements [:gyotaku-web-archive/DomainGovernedArtifact])
+    (:primary-key :gyotaku-web-archive/entityId)
+    (:required [:gyotaku-web-archive/entityId :gyotaku-web-archive/nodeName :gyotaku-web-archive/regionCode :gyotaku-web-archive/capacitySlots :gyotaku-web-archive/lastHeartbeatTimestamp :gyotaku-web-archive/isOnline])
+    (:invariant "A ContentChange's similarityScore must be between 0.0 and 1.0 inclusive, and changeType must be one of the recognized classification values.")
+    (:meaning "Validates that similarity scores fall within the expected range for change detection."))
+
+  (class :gyotaku-web-archive/ContentChange
+    (:extends [:kotoba/Resource])
+    (:implements [:gyotaku-web-archive/DomainGovernedArtifact])
+    (:primary-key :gyotaku-web-archive/entityId)
+    (:required [:gyotaku-web-archive/entityId :gyotaku-web-archive/detectedTimestamp :gyotaku-web-archive/changeType :gyotaku-web-archive/diffSizeBytes :gyotaku-web-archive/similarityScore :gyotaku-web-archive/isSignificant])
+    (:invariant "A ReaderAccess's viewDurationMs must be greater than or equal to zero, and accessTimestamp must not be in the future relative to the current")
+    (:meaning "Ensures that reader access records reflect plausible viewing durations."))
+
+  (class :gyotaku-web-archive/ReaderAccess
+    (:extends [:kotoba/Resource])
+    (:implements [:gyotaku-web-archive/DomainGovernedArtifact])
+    (:primary-key :gyotaku-web-archive/entityId)
+    (:required [:gyotaku-web-archive/entityId :gyotaku-web-archive/readerId :gyotaku-web-archive/accessTimestamp :gyotaku-web-archive/viewDurationMs :gyotaku-web-archive/captureIdsViewed :gyotaku-web-archive/isBookmarked])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of a reader's interaction with the gyotaku archive, tracking which URLs and captures were viewed and for how long."))
+
+  (relation :gyotaku-web-archive/hasGyotakuCapture
+    (:from :gyotaku-web-archive/CrawledUrl)
+    (:to :gyotaku-web-archive/GyotakuCapture)
+    (:foreign-key :gyotaku-web-archive/entityId))
+
+  (relation :gyotaku-web-archive/belongsToArchiveSession
+    (:from :gyotaku-web-archive/GyotakuCapture)
+    (:to :gyotaku-web-archive/ArchiveSession)
+    (:foreign-key :gyotaku-web-archive/entityId))
+
+  (relation :gyotaku-web-archive/executedByFleetNode
+    (:from :gyotaku-web-archive/GyotakuCapture)
+    (:to :gyotaku-web-archive/FleetNode)
+    (:foreign-key :gyotaku-web-archive/entityId))
+
+  (relation :gyotaku-web-archive/detectsChangeBetween
+    (:from :gyotaku-web-archive/GyotakuCapture)
+    (:to :gyotaku-web-archive/ContentChange)
+    (:foreign-key :gyotaku-web-archive/entityId))
+
+  (relation :gyotaku-web-archive/accessedCapture
+    (:from :gyotaku-web-archive/ReaderAccess)
+    (:to :gyotaku-web-archive/GyotakuCapture)
+    (:foreign-key :gyotaku-web-archive/entityId))
+
+  (action :gyotaku-web-archive/initiate-crawl
+    (:target :gyotaku-web-archive/CrawledUrl)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a new crawl of the specified URL, creating a GyotakuCapture record and updating the crawl count and last crawl timestamp."))
+
+  (action :gyotaku-web-archive/mark-capture-successful
+    (:target :gyotaku-web-archive/GyotakuCapture)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a gyotaku capture as successfully completed, updating the isSuccessful flag and recording the final response metrics."))
+
+  (action :gyotaku-web-archive/close-archive-session
+    (:target :gyotaku-web-archive/ArchiveSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalize an archive session by setting the ended timestamp and marking it as complete, preventing further captures from being added."))
+
+  (action :gyotaku-web-archive/deactivate-fleet-node
+    (:target :gyotaku-web-archive/FleetNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Take a fleet node offline by setting isOnline to false, halting any new crawl assignments to this node."))
+
+  (action :gyotaku-web-archive/flag-significant-change
+    (:target :gyotaku-web-archive/ContentChange)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a detected content change as significant, triggering notification to readers who have bookmarked the associated URL."))
+
+  (action :gyotaku-web-archive/bookmark-reader-access
+    (:target :gyotaku-web-archive/ReaderAccess)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Bookmark a reader access session for later review, setting the isBookmarked flag to true."))
+
+)
