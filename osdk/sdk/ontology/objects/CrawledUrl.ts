@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GyotakuCapture } from './GyotakuCapture.js';
+import type { ContentChange } from './ContentChange.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,34 @@ import type {
 
 export namespace CrawledUrl {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'crawlCount'
     | 'createdAt'
+    | 'domainName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstSeenTimestamp'
+    | 'firstSeenAt'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastCrawlTimestamp'
-    | 'normalizedUrl'
+    | 'lastSeenAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'urlString'
     | 'validationDigest';
 
   export interface Links {
-    readonly captures: GyotakuCapture.ObjectSet;
+    readonly contentChanges: ContentChange.ObjectSet;
+    readonly urlRecord: $SingleLinkAccessor<GyotakuCapture>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,6 +58,12 @@ export namespace CrawledUrl {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DomainName'
+     */
+    readonly domainName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +85,9 @@ export namespace CrawledUrl {
     /**
      *   property status: active
      *
-     *   display name: 'FirstSeenTimestamp'
+     *   display name: 'FirstSeenAt'
      */
-    readonly firstSeenTimestamp: $PropType['timestamp'] | undefined;
+    readonly firstSeenAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,21 +97,21 @@ export namespace CrawledUrl {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastSeenAt'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastSeenAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCrawlTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastCrawlTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NormalizedUrl'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly normalizedUrl: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +160,7 @@ export interface CrawledUrl extends $ObjectTypeDefinition {
     strictProps: CrawledUrl.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CrawledUrl';
-    description: 'A URL that has been or is scheduled to be crawled by the etzhayyim fleet and archived as gyotaku captures.';
+    description: 'A URL entry tracked by the archive, serving as the anchor for all associated captures.';
     displayName: 'Crawled URL';
     icon: {
       type: 'blueprint';
@@ -153,18 +169,25 @@ export interface CrawledUrl extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      captures: $ObjectMetadata.Link<GyotakuCapture, true>;
+      contentChanges: $ObjectMetadata.Link<ContentChange, true>;
+      urlRecord: $ObjectMetadata.Link<GyotakuCapture, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,6 +200,12 @@ export interface CrawledUrl extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DomainName'
+       */
+      domainName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,9 +227,9 @@ export interface CrawledUrl extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstSeenTimestamp'
+       *   display name: 'FirstSeenAt'
        */
-      firstSeenTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      firstSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,21 +239,21 @@ export interface CrawledUrl extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastSeenAt'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCrawlTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      lastCrawlTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NormalizedUrl'
+       *   display name: 'RepositoryAnchorId'
        */
-      normalizedUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

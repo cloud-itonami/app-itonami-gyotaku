@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagSignificantChange {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    changeType: {
-      displayName: 'ChangeType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    changeMagnitude: {
+      displayName: 'ChangeMagnitude';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,17 +29,17 @@ export namespace flagSignificantChange {
       nullable: false;
       type: 'timestamp';
     };
-    detectedTimestamp: {
-      displayName: 'DetectedTimestamp';
+    currentDigest: {
+      displayName: 'CurrentDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    detectedAt: {
+      displayName: 'DetectedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    diffSizeBytes: {
-      displayName: 'DiffSizeBytes';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -65,11 +71,23 @@ export namespace flagSignificantChange {
       nullable: true;
       type: 'boolean';
     };
-    similarityScore: {
-      displayName: 'SimilarityScore';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    previousDigest: {
+      displayName: 'PreviousDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,18 @@ export namespace flagSignificantChange {
   };
 
   /**
-   * Mark a detected content change as significant, triggering notification to readers who have bookmarked the associated URL.
+   * Flags a detected content change as significant for operator review.
    */
   export interface Params {
-    readonly changeType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly changeMagnitude?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly detectedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly currentDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly diffSizeBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly detectedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,7 +127,11 @@ export namespace flagSignificantChange {
 
     readonly isSignificant?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly similarityScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly previousDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace flagSignificantChange {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a detected content change as significant, triggering notification to readers who have bookmarked the associated URL.
+     * Flags a detected content change as significant for operator review.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagSignificantChange.Params,
@@ -132,29 +156,32 @@ export namespace flagSignificantChange {
 }
 
 /**
- * Mark a detected content change as significant, triggering notification to readers who have bookmarked the associated URL.
+ * Flags a detected content change as significant for operator review.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} changeType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [changeMagnitude]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} detectedTimestamp
- * @param {ActionParam.PrimitiveType<"integer">} diffSizeBytes
+ * @param {ActionParam.PrimitiveType<"string">} currentDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} detectedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isSignificant]
- * @param {ActionParam.PrimitiveType<"double">} [similarityScore]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} previousDigest
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagSignificantChange extends ActionDefinition<flagSignificantChange.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagSignificantChange';
-    description: 'Mark a detected content change as significant, triggering notification to readers who have bookmarked the associated URL.';
+    description: 'Flags a detected content change as significant for operator review.';
     displayName: 'Flag Significant Change';
     modifiedEntities: {
       ContentChange: {

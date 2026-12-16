@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace markCaptureSuccessful {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    captureTimestamp: {
-      displayName: 'CaptureTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    contentHash: {
-      displayName: 'ContentHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    contentLengthBytes: {
-      displayName: 'ContentLengthBytes';
+    capturedAt: {
+      displayName: 'CapturedAt';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
+    };
+    contentDigest: {
+      displayName: 'ContentDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -71,6 +71,18 @@ export namespace markCaptureSuccessful {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     responseTimeMs: {
       displayName: 'ResponseTimeMs';
       multiplicity: false;
@@ -92,14 +104,14 @@ export namespace markCaptureSuccessful {
   };
 
   /**
-   * Mark a gyotaku capture as successfully completed, updating the isSuccessful flag and recording the final response metrics.
+   * Marks a capture as successfully completed and records the content digest.
    */
   export interface Params {
-    readonly captureTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly contentHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly contentLengthBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly contentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -115,6 +127,10 @@ export namespace markCaptureSuccessful {
 
     readonly isSuccessful?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly responseTimeMs?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
@@ -125,7 +141,7 @@ export namespace markCaptureSuccessful {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a gyotaku capture as successfully completed, updating the isSuccessful flag and recording the final response metrics.
+     * Marks a capture as successfully completed and records the content digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: markCaptureSuccessful.Params,
@@ -140,15 +156,15 @@ export namespace markCaptureSuccessful {
 }
 
 /**
- * Mark a gyotaku capture as successfully completed, updating the isSuccessful flag and recording the final response metrics.
+ * Marks a capture as successfully completed and records the content digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} captureTimestamp
- * @param {ActionParam.PrimitiveType<"string">} [contentHash]
- * @param {ActionParam.PrimitiveType<"integer">} contentLengthBytes
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
+ * @param {ActionParam.PrimitiveType<"string">} contentDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -156,6 +172,8 @@ export namespace markCaptureSuccessful {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"integer">} httpStatusCode
  * @param {ActionParam.PrimitiveType<"boolean">} [isSuccessful]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} [responseTimeMs]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +181,7 @@ export namespace markCaptureSuccessful {
 export interface markCaptureSuccessful extends ActionDefinition<markCaptureSuccessful.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'markCaptureSuccessful';
-    description: 'Mark a gyotaku capture as successfully completed, updating the isSuccessful flag and recording the final response metrics.';
+    description: 'Marks a capture as successfully completed and records the content digest.';
     displayName: 'Mark Capture Successful';
     modifiedEntities: {
       GyotakuCapture: {

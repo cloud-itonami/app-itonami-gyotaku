@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GyotakuCapture } from './GyotakuCapture.js';
+import type { ArchiveSession } from './ArchiveSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,39 @@ import type {
 
 export namespace ReaderAccess {
   export type PropertyKeys =
-    | 'accessTimestamp'
-    | 'captureIdsViewed'
+    | 'accessLevel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
-    | 'isBookmarked'
+    | 'grantedAt'
+    | 'isRevoked'
+    | 'ontologyVerificationState'
     | 'readerId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'viewDurationMs';
+    | 'validationDigest';
 
   export interface Links {
-    readonly accesses: GyotakuCapture.ObjectSet;
+    readonly session: $SingleLinkAccessor<ArchiveSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AccessTimestamp'
+     *   display name: 'AccessLevel'
      */
-    readonly accessTimestamp: $PropType['timestamp'] | undefined;
+    readonly accessLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CaptureIdsViewed'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly captureIdsViewed: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +77,45 @@ export namespace ReaderAccess {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsBookmarked'
+     *   display name: 'GrantedAt'
      */
-    readonly isBookmarked: $PropType['boolean'] | undefined;
+    readonly grantedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsRevoked'
+     */
+    readonly isRevoked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ReaderId'
      */
     readonly readerId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +128,6 @@ export namespace ReaderAccess {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ViewDurationMs'
-     */
-    readonly viewDurationMs: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface ReaderAccess extends $ObjectTypeDefinition {
     strictProps: ReaderAccess.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ReaderAccess';
-    description: "A record of a reader's interaction with the gyotaku archive, tracking which URLs and captures were viewed and for how long.";
+    description: 'An access grant allowing a reader to browse historical captures for a specific URL or session.';
     displayName: 'Reader Access';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface ReaderAccess extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      accesses: $ObjectMetadata.Link<GyotakuCapture, true>;
+      session: $ObjectMetadata.Link<ArchiveSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,15 @@ export interface ReaderAccess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AccessTimestamp'
+       *   display name: 'AccessLevel'
        */
-      accessTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      accessLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CaptureIdsViewed'
+       *   display name: 'CanonicalTargetId'
        */
-      captureIdsViewed: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +218,45 @@ export interface ReaderAccess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsBookmarked'
+       *   display name: 'GrantedAt'
        */
-      isBookmarked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      grantedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsRevoked'
+       */
+      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ReaderId'
        */
       readerId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +269,6 @@ export interface ReaderAccess extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ViewDurationMs'
-       */
-      viewDurationMs: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.ReaderAccess';
     status: 'ACTIVE';

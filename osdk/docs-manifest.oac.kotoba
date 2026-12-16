@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-gyotaku
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.gyotakuwebarchive.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-gyotaku")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 1640)
+    (:md/sha256 "c2069058d105e61e58c0c15e801ca9d7488267315353145aace34901d7d7dace"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 3931)
+    (:md/sha256 "c3f0418b23e9163c293b8ec3f8b7947851b82eb08999c843915203bf973c4abb"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "appview/README.md")
+    (:md/role :readme)
+    (:md/bytes 345)
+    (:md/sha256 "57abbc5d704018f2ae472bf61d62111dbc56acc30989e631964efcc8a1ef2c2c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/adr/0001-repairing-the-frontend-build-and-separating-declared-from-present.md")
+    (:md/role :adr)
+    (:md/bytes 4505)
+    (:md/sha256 "e468a4ab616e89284f1a82f6c4bb15506b73261d378395b134d8fdee38e2f768"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/adr/0002-migrate-frontend-from-svelte-to-clojurescript.md")
+    (:md/role :adr)
+    (:md/bytes 4383)
+    (:md/sha256 "bc750f63ca89ed71ceeff4a73c4a4d3d064247d574afc3340114662f2cbbaf3a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 4037)
+    (:md/sha256 "a37ed25f8870b2245653b02044ec04ede956f0ff7ace11001a941f99051f7fbf"))
+
+)
