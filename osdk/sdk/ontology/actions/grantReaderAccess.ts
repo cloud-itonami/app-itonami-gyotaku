@@ -8,14 +8,20 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace initiateCrawl {
+export namespace grantReaderAccess {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    crawlCount: {
-      displayName: 'CrawlCount';
+    accessLevel: {
+      displayName: 'AccessLevel';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,8 +47,8 @@ export namespace initiateCrawl {
       nullable: false;
       type: 'string';
     };
-    firstSeenTimestamp: {
-      displayName: 'FirstSeenTimestamp';
+    expiresAt: {
+      displayName: 'ExpiresAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -53,22 +59,34 @@ export namespace initiateCrawl {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    grantedAt: {
+      displayName: 'GrantedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    isRevoked: {
+      displayName: 'IsRevoked';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastCrawlTimestamp: {
-      displayName: 'LastCrawlTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    normalizedUrl: {
-      displayName: 'NormalizedUrl';
+    readerId: {
+      displayName: 'ReaderId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -76,12 +94,6 @@ export namespace initiateCrawl {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    urlString: {
-      displayName: 'UrlString';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -92,10 +104,12 @@ export namespace initiateCrawl {
   };
 
   /**
-   * Trigger a new crawl of the specified URL, creating a GyotakuCapture record and updating the crawl count and last crawl timestamp.
+   * Creates a new reader access grant for browsing historical captures.
    */
   export interface Params {
-    readonly crawlCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly accessLevel?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,19 +119,21 @@ export namespace initiateCrawl {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly firstSeenTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly expiresAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly grantedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastCrawlTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly normalizedUrl: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly readerId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly urlString: ActionParam.PrimitiveType<'string'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -125,69 +141,71 @@ export namespace initiateCrawl {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a new crawl of the specified URL, creating a GyotakuCapture record and updating the crawl count and last crawl timestamp.
+     * Creates a new reader access grant for browsing historical captures.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: initiateCrawl.Params,
+      args: grantReaderAccess.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<initiateCrawl.Params>,
+      args: ReadonlyArray<grantReaderAccess.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Trigger a new crawl of the specified URL, creating a GyotakuCapture record and updating the crawl count and last crawl timestamp.
+ * Creates a new reader access grant for browsing historical captures.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [crawlCount]
+ * @param {ActionParam.PrimitiveType<"string">} [accessLevel]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} firstSeenTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastCrawlTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} normalizedUrl
+ * @param {ActionParam.PrimitiveType<"timestamp">} grantedAt
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} readerId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} urlString
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface initiateCrawl extends ActionDefinition<initiateCrawl.Signatures> {
+export interface grantReaderAccess extends ActionDefinition<grantReaderAccess.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'initiateCrawl';
-    description: 'Trigger a new crawl of the specified URL, creating a GyotakuCapture record and updating the crawl count and last crawl timestamp.';
-    displayName: 'Initiate Crawl';
+    apiName: 'grantReaderAccess';
+    description: 'Creates a new reader access grant for browsing historical captures.';
+    displayName: 'Grant Reader Access';
     modifiedEntities: {
-      CrawledUrl: {
+      ReaderAccess: {
         created: true;
         modified: false;
       };
     };
-    parameters: initiateCrawl.ParamsDefinition;
-    rid: 'ri.action.initiate-crawl';
+    parameters: grantReaderAccess.ParamsDefinition;
+    rid: 'ri.action.grant-reader-access';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'initiate-crawl';
+    unsanitizedApiName: 'grant-reader-access';
 
-    signatures: initiateCrawl.Signatures;
+    signatures: grantReaderAccess.Signatures;
   };
-  apiName: 'initiateCrawl';
+  apiName: 'grantReaderAccess';
   type: 'action';
-  unsanitizedApiName: 'initiate-crawl';
+  unsanitizedApiName: 'grant-reader-access';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const initiateCrawl: initiateCrawl = {
-  apiName: 'initiateCrawl',
+export const grantReaderAccess: grantReaderAccess = {
+  apiName: 'grantReaderAccess',
   type: 'action',
-  unsanitizedApiName: 'initiate-crawl',
+  unsanitizedApiName: 'grant-reader-access',
   osdkMetadata: $osdkMetadata,
 };

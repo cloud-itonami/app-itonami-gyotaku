@@ -1,9 +1,9 @@
 export {
-  bookmarkReaderAccess,
   closeArchiveSession,
   deactivateFleetNode,
   flagSignificantChange,
-  initiateCrawl,
+  grantReaderAccess,
+  initiateCrawlSession,
   markCaptureSuccessful,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -16,7 +16,9 @@ export {
   ContentChange,
   CrawledUrl,
   FleetNode,
+  RepositoryAnchor,
   GyotakuCapture,
+  SekaiShushuDomain,
   ReaderAccess,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

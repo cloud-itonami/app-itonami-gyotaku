@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GyotakuCapture } from './GyotakuCapture.js';
+import type { CrawledUrl } from './CrawledUrl.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,39 @@ import type {
 
 export namespace ContentChange {
   export type PropertyKeys =
-    | 'changeType'
+    | 'canonicalTargetId'
+    | 'changeMagnitude'
     | 'createdAt'
-    | 'detectedTimestamp'
-    | 'diffSizeBytes'
+    | 'currentDigest'
+    | 'detectedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isSignificant'
-    | 'similarityScore'
+    | 'ontologyVerificationState'
+    | 'previousDigest'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gyotakuCapture: $SingleLinkAccessor<GyotakuCapture>;
+    readonly urlRecord: $SingleLinkAccessor<CrawledUrl>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChangeType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly changeType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChangeMagnitude'
+     */
+    readonly changeMagnitude: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +59,15 @@ export namespace ContentChange {
     /**
      *   property status: active
      *
-     *   display name: 'DetectedTimestamp'
+     *   display name: 'CurrentDigest'
      */
-    readonly detectedTimestamp: $PropType['timestamp'] | undefined;
+    readonly currentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DiffSizeBytes'
+     *   display name: 'DetectedAt'
      */
-    readonly diffSizeBytes: $PropType['integer'] | undefined;
+    readonly detectedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +101,21 @@ export namespace ContentChange {
     /**
      *   property status: active
      *
-     *   display name: 'SimilarityScore'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly similarityScore: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PreviousDigest'
+     */
+    readonly previousDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ContentChange extends $ObjectTypeDefinition {
     strictProps: ContentChange.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ContentChange';
-    description: 'A detected difference between consecutive gyotaku captures of the same URL, used to surface meaningful page modifications over time.';
+    description: 'A detected change in page content between consecutive captures, flagged for significance review.';
     displayName: 'Content Change';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface ContentChange extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gyotakuCapture: $ObjectMetadata.Link<GyotakuCapture, false>;
+      urlRecord: $ObjectMetadata.Link<CrawledUrl, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,15 @@ export interface ContentChange extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChangeType'
+       *   display name: 'CanonicalTargetId'
        */
-      changeType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChangeMagnitude'
+       */
+      changeMagnitude: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +200,15 @@ export interface ContentChange extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DetectedTimestamp'
+       *   display name: 'CurrentDigest'
        */
-      detectedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      currentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DiffSizeBytes'
+       *   display name: 'DetectedAt'
        */
-      diffSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +242,21 @@ export interface ContentChange extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SimilarityScore'
+       *   display name: 'OntologyVerificationState'
        */
-      similarityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PreviousDigest'
+       */
+      previousDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

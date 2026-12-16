@@ -17,30 +17,39 @@ import type {
 
 export namespace FleetNode {
   export type PropertyKeys =
-    | 'capacitySlots'
+    | 'canonicalTargetId'
+    | 'capacityScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOnline'
-    | 'lastHeartbeatTimestamp'
-    | 'nodeName'
+    | 'isOperational'
+    | 'lastHeartbeatAt'
+    | 'nodeHostname'
+    | 'ontologyVerificationState'
     | 'regionCode'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fleetNode: $SingleLinkAccessor<GyotakuCapture>;
+    readonly executedCaptures: GyotakuCapture.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapacitySlots'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacitySlots: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityScore'
+     */
+    readonly capacityScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +83,39 @@ export namespace FleetNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsOnline'
+     *   display name: 'IsOperational'
      */
-    readonly isOnline: $PropType['boolean'] | undefined;
+    readonly isOperational: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastHeartbeatTimestamp'
+     *   display name: 'LastHeartbeatAt'
      */
-    readonly lastHeartbeatTimestamp: $PropType['timestamp'] | undefined;
+    readonly lastHeartbeatAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeName'
+     *   display name: 'NodeHostname'
      */
-    readonly nodeName: $PropType['string'] | undefined;
+    readonly nodeHostname: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegionCode'
      */
     readonly regionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface FleetNode extends $ObjectTypeDefinition {
     strictProps: FleetNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FleetNode';
-    description: 'A node in the etzhayyim fleet responsible for performing crawls and storing gyotaku captures.';
+    description: 'A compute node in the etzhayyim fleet responsible for executing crawl and capture operations.';
     displayName: 'Fleet Node';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface FleetNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fleetNode: $ObjectMetadata.Link<GyotakuCapture, false>;
+      executedCaptures: $ObjectMetadata.Link<GyotakuCapture, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,15 @@ export interface FleetNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapacitySlots'
+       *   display name: 'CanonicalTargetId'
        */
-      capacitySlots: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityScore'
+       */
+      capacityScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +224,39 @@ export interface FleetNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOnline'
+       *   display name: 'IsOperational'
        */
-      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastHeartbeatTimestamp'
+       *   display name: 'LastHeartbeatAt'
        */
-      lastHeartbeatTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastHeartbeatAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeName'
+       *   display name: 'NodeHostname'
        */
-      nodeName: $PropertyDef<'string', 'nullable', 'single'>;
+      nodeHostname: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegionCode'
        */
       regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

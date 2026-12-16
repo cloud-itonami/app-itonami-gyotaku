@@ -1,11 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CrawledUrl } from './CrawledUrl.js';
 import type { ArchiveSession } from './ArchiveSession.js';
+import type { CrawledUrl } from './CrawledUrl.js';
 import type { FleetNode } from './FleetNode.js';
-import type { ContentChange } from './ContentChange.js';
-import type { ReaderAccess } from './ReaderAccess.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,9 +19,9 @@ import type {
 
 export namespace GyotakuCapture {
   export type PropertyKeys =
-    | 'captureTimestamp'
-    | 'contentHash'
-    | 'contentLengthBytes'
+    | 'canonicalTargetId'
+    | 'capturedAt'
+    | 'contentDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -31,37 +29,37 @@ export namespace GyotakuCapture {
     | 'governanceStatus'
     | 'httpStatusCode'
     | 'isSuccessful'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'responseTimeMs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly captures: ArchiveSession.ObjectSet;
-    readonly capturesViaExecutedByFleetNode: FleetNode.ObjectSet;
-    readonly changes: ContentChange.ObjectSet;
-    readonly crawledUrl: $SingleLinkAccessor<CrawledUrl>;
-    readonly gyotakuCapture: $SingleLinkAccessor<ReaderAccess>;
+    readonly captures: CrawledUrl.ObjectSet;
+    readonly executingNode: $SingleLinkAccessor<FleetNode>;
+    readonly session: $SingleLinkAccessor<ArchiveSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CaptureTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly captureTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'CapturedAt'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly capturedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContentLengthBytes'
+     *   display name: 'ContentDigest'
      */
-    readonly contentLengthBytes: $PropType['integer'] | undefined;
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +102,18 @@ export namespace GyotakuCapture {
      *   display name: 'IsSuccessful'
      */
     readonly isSuccessful: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -152,7 +162,7 @@ export interface GyotakuCapture extends $ObjectTypeDefinition {
     strictProps: GyotakuCapture.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GyotakuCapture';
-    description: 'A single point-in-time snapshot of a crawled URL, representing one archival impression in the time-series record.';
+    description: 'A single point-in-time snapshot of a crawled URL, forming one frame of the time-series archive.';
     displayName: 'Gyotaku Capture';
     icon: {
       type: 'blueprint';
@@ -161,17 +171,15 @@ export interface GyotakuCapture extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      captures: $ObjectMetadata.Link<ArchiveSession, true>;
-      capturesViaExecutedByFleetNode: $ObjectMetadata.Link<FleetNode, true>;
-      changes: $ObjectMetadata.Link<ContentChange, true>;
-      crawledUrl: $ObjectMetadata.Link<CrawledUrl, false>;
-      gyotakuCapture: $ObjectMetadata.Link<ReaderAccess, false>;
+      captures: $ObjectMetadata.Link<CrawledUrl, true>;
+      executingNode: $ObjectMetadata.Link<FleetNode, false>;
+      session: $ObjectMetadata.Link<ArchiveSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -180,21 +188,21 @@ export interface GyotakuCapture extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CaptureTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      captureTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'CapturedAt'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContentLengthBytes'
+       *   display name: 'ContentDigest'
        */
-      contentLengthBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,6 +245,18 @@ export interface GyotakuCapture extends $ObjectTypeDefinition {
        *   display name: 'IsSuccessful'
        */
       isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

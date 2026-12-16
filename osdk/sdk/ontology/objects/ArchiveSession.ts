@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GyotakuCapture } from './GyotakuCapture.js';
+import type { ReaderAccess } from './ReaderAccess.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +20,42 @@ import type {
 
 export namespace ArchiveSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'closedAt'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endedTimestamp'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isComplete'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sessionLabel'
-    | 'startedTimestamp'
+    | 'startedAt'
     | 'totalCaptures'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly archiveSession: $SingleLinkAccessor<GyotakuCapture>;
+    readonly accessGrants: ReaderAccess.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly captures: GyotakuCapture.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClosedAt'
+     */
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -47,12 +68,6 @@ export namespace ArchiveSession {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndedTimestamp'
-     */
-    readonly endedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +89,21 @@ export namespace ArchiveSession {
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'IsActive'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +113,9 @@ export namespace ArchiveSession {
     /**
      *   property status: active
      *
-     *   display name: 'StartedTimestamp'
+     *   display name: 'StartedAt'
      */
-    readonly startedTimestamp: $PropType['timestamp'] | undefined;
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +164,7 @@ export interface ArchiveSession extends $ObjectTypeDefinition {
     strictProps: ArchiveSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ArchiveSession';
-    description: 'A logical grouping of gyotaku captures organized by time window or crawl campaign, used to batch-process and review archival runs.';
+    description: 'A bounded session that governs a batch of crawl operations against a set of URLs.';
     displayName: 'Archive Session';
     icon: {
       type: 'blueprint';
@@ -146,18 +173,33 @@ export interface ArchiveSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      archiveSession: $ObjectMetadata.Link<GyotakuCapture, false>;
+      accessGrants: $ObjectMetadata.Link<ReaderAccess, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      captures: $ObjectMetadata.Link<GyotakuCapture, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClosedAt'
+       */
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,12 +212,6 @@ export interface ArchiveSession extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndedTimestamp'
-       */
-      endedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +233,21 @@ export interface ArchiveSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'IsActive'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +257,9 @@ export interface ArchiveSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StartedTimestamp'
+       *   display name: 'StartedAt'
        */
-      startedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
